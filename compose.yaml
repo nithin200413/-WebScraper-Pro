@@ -1,0 +1,38 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: webscraper-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: localdevroot
+      MYSQL_DATABASE: webscraper
+      MYSQL_USER: webscraper
+      MYSQL_PASSWORD: localdevpass
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    restart: unless-stopped
+
+  webscraper:
+    build: .
+    image: webscraper-pro:latest
+    container_name: webscraper-pro
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: webscraper
+      DB_USER: webscraper
+      DB_PASSWORD: localdevpass
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
