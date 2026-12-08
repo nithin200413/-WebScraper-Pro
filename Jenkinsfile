@@ -6,6 +6,17 @@ def runCommand(String command) {
     }
 }
 
+def runDockerCommand(String command) {
+    if (!isUnix() && bat(script: '@where docker.exe >nul 2>&1', returnStatus: true) != 0) {
+        def dockerHome = tool(name: 'WebScraper Docker', type: 'org.jenkinsci.plugins.docker.commons.tools.DockerTool')
+        withEnv(["PATH+WEBSCRAPER_DOCKER=${dockerHome}/bin"]) {
+            bat command
+        }
+    } else {
+        runCommand(command)
+    }
+}
+
 pipeline {
     agent any
 
@@ -45,14 +56,14 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 script {
-                    runCommand('docker build -t webscraper-pro:latest .')
+                    runDockerCommand('docker build -t webscraper-pro:latest .')
                 }
             }
         }
         stage('Verify Docker Image') {
             steps {
                 script {
-                    runCommand('docker image inspect --format "{{.Id}}" webscraper-pro:latest')
+                    runDockerCommand('docker image inspect --format "{{.Id}}" webscraper-pro:latest')
                 }
             }
         }

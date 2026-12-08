@@ -84,6 +84,8 @@ In Jenkins, go to **New Item**, name the job `WebScraper-Pro`, and select **Pipe
 
 Save, select **Build Now**, and open the build's **Console Output**. A successful build ends with `Finished: SUCCESS` and prints the Docker image ID. Open **Stage View** on the job page to see the six stages. If the job page does not offer Stage View, install **Pipeline: Stage View** under **Manage Jenkins → Plugins**. The pipeline builds and verifies the image. Section 2 starts the app and database on your machine. [Jenkins Stage View plugin](https://plugins.jenkins.io/pipeline-stage-view/)
 
+If `docker.exe` is absent from the Windows agent's `PATH`, this pipeline looks up the `WebScraper Docker` tool in Jenkins. Go to **Manage Jenkins → Tools → Docker installations** and add a tool with that name. Set its home to the directory containing `bin\docker.exe`, and leave **Install automatically** unchecked. To find the home from PowerShell, run `Split-Path (Split-Path (Get-Command docker.exe).Source)`. The Jenkins agent must be able to access that directory and the running Docker engine. [Jenkins Docker tool](https://javadoc.jenkins.io/plugin/docker-commons/org/jenkinsci/plugins/docker/commons/tools/DockerTool.html)
+
 ## Screenshot checklist
 
 | PDF section | Capture |
