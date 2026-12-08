@@ -47,7 +47,19 @@ pipeline {
         stage('Verify Deployment') {
             steps {
                 sh 'docker compose -p $COMPOSE_PROJECT ps'
-                sh 'docker exec webscraper-pro bash -c "echo > /dev/tcp/localhost/8080"'
+
+                timeout(time: 2, unit: 'MINUTES') {
+                    waitUntil {
+                        script {
+                            return sh(
+                                script: 'docker exec webscraper-pro bash -c "echo > /dev/tcp/localhost/8080"',
+                                returnStatus: true
+                            ) == 0
+                        }
+                    }
+                }
+
+                echo 'Application is running successfully!'
             }
         }
     }
